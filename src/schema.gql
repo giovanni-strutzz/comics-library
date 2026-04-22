@@ -1,0 +1,30 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type Comic {
+  id: ID!
+  title: String!
+  author: String!
+  year: Int!
+  description: String
+  isbn: String!
+  arc: String
+}
+
+type Query {
+  comics: [Comic!]!
+}
+
+type Mutation {
+  createComic(input: CreateComicInput!): Comic!
+}
+
+input CreateComicInput {
+  title: String!
+  author: String!
+  year: Int!
+  isbn: String!
+  description: String
+  arc: String
+}
