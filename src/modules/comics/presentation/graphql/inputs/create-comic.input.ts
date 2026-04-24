@@ -15,7 +15,7 @@ export class CreateComicInput {
 
     @Field(() => Int)
     @IsNumber()
-    year: number;
+    releaseDate: number;
 
     @Field()
     @IsISBN() // Validação sênior: garante que o ISBN é real

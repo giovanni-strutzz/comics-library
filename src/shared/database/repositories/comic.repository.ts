@@ -23,5 +23,9 @@ export class ComicRepository implements IComicRepository {
 
     async findById(id: string): Promise<any | null> {
         return this.model.findById(id).exec();
+    };
+
+    async findByIds(ids: string[]) {
+        return this.model.find({ _id: { $in: ids }})
     }
 }

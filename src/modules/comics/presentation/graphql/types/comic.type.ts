@@ -12,7 +12,7 @@ export class ComicType {
     author: string;
 
     @Field(() => Int)
-    year: number;
+    releaseDate: number;
 
     @Field({ nullable: true })
     description?: string;

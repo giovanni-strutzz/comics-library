@@ -19,7 +19,7 @@ export class ComicResolver {
             new CreateComicCommand(
                 input.title,
                 input.author,
-                input.year,
+                input.releaseDate,
                 input.isbn,
                 input.description,
                 input.arc,

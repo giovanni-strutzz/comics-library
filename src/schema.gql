@@ -6,24 +6,32 @@ type Comic {
   id: ID!
   title: String!
   author: String!
-  year: Int!
+  releaseDate: Int!
   description: String
   isbn: String!
   arc: String
 }
 
+type Collection {
+  id: ID!
+  name: String!
+  comics: [Comic!]!
+}
+
 type Query {
   comics: [Comic!]!
+  collections: [Collection!]!
 }
 
 type Mutation {
   createComic(input: CreateComicInput!): Comic!
+  createCollection(name: String!, comicIds: [String!]!): Collection!
 }
 
 input CreateComicInput {
   title: String!
   author: String!
-  year: Int!
+  releaseDate: Int!
   isbn: String!
   description: String
   arc: String
