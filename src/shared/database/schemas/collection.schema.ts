@@ -10,6 +10,19 @@ export class CollectionDocument extends Document {
 
     @Prop({ type: [{ type: Types.ObjectId, ref: 'Comic' }] })
     comicIds: Types.ObjectId[];
+
+    @Prop({ type: Object })
+    meta:{
+        arc: string;
+        context: string;
+        reference_edition: {
+            title: string;
+            isbn: string;
+            yearBrazil: string;
+            publisher: string;
+        };
+        comics_arc_list: string[];
+    }
 }
 
 export const CollectionSchema = SchemaFactory.createForClass(CollectionDocument);

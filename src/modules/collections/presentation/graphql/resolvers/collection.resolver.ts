@@ -4,6 +4,8 @@ import { CollectionType } from "../types/collection.type";
 import { ComicsLoader } from "src/modules/comics/infrastructure/loaders/comics.loader";
 import { GetCollectionsQuery } from "src/modules/collections/application/queries/get-collections.query";
 import { CreateCollectionCommand } from "src/modules/collections/application/commands/create-collection.command";
+import GraphQLJSON from "graphql-type-json";
+import { CollectionMetaInput } from "../dto/create-collection.input";
 
 
 @Resolver(() => CollectionType)
@@ -18,12 +20,9 @@ export class CollectionResolver {
   async createCollection(
     @Args('name') name: string,
     @Args({ name: 'comicIds', type: () => [String] }) comicIds: string[],
-
+    @Args('meta', { type: () => CollectionMetaInput, nullable: true }) meta?: CollectionMetaInput,
   ) {
-    return this.commandBus.execute(
-      new CreateCollectionCommand(name, comicIds)
-    )
-    
+    return this.commandBus.execute(new CreateCollectionCommand(name, comicIds, meta));
   }
 
   @Query(() => [CollectionType], { name: 'collections' })

@@ -12,10 +12,25 @@ type Comic {
   arc: String
 }
 
+type ReferencedEditionType {
+  title: String!
+  isbn: String!
+  yearBrazil: String!
+  publisher: String!
+}
+
+type CollectionMetaType {
+  arc: String!
+  context: String!
+  referenced_edition: ReferencedEditionType
+  comics_arc_list: [String!]!
+}
+
 type Collection {
   id: ID!
   name: String!
   comics: [Comic!]!
+  meta: CollectionMetaType
 }
 
 type Query {
@@ -25,7 +40,7 @@ type Query {
 
 type Mutation {
   createComic(input: CreateComicInput!): Comic!
-  createCollection(name: String!, comicIds: [String!]!): Collection!
+  createCollection(name: String!, comicIds: [String!]!, meta: CollectionMetaInput): Collection!
 }
 
 input CreateComicInput {
@@ -35,4 +50,18 @@ input CreateComicInput {
   isbn: String!
   description: String
   arc: String
+}
+
+input CollectionMetaInput {
+  arc: String
+  context: String
+  referencedEdition: ReferencedEditionInput
+  comics_arc_list: [String!]
+}
+
+input ReferencedEditionInput {
+  title: String
+  isbn: String
+  yearBrazil: String
+  publisher: String
 }
