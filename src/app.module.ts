@@ -6,6 +6,7 @@ import { join } from 'path';
 import { ComicsModule } from './modules/comics/comics.module';
 import { DatabaseModule } from './shared/database/database.module';
 import { CollectionsModule } from './modules/collections/collections.module';
+import { AiModule } from './modules/ai/ai.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { CollectionsModule } from './modules/collections/collections.module';
     DatabaseModule,
     ComicsModule,
     CollectionsModule,
+    AiModule,
   ],
 })
 export class AppModule {}
