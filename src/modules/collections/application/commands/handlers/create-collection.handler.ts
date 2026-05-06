@@ -25,7 +25,7 @@ export class CreateCollectionHandler implements ICommandHandler<CreateCollection
 
         this.eventBus.publish(
             new CollectionCreatedEvent(
-                collection.id,
+                (collection._id as Types.ObjectId).toString(),
                 collection.name,
                 comicIds
             )
