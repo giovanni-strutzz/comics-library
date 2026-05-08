@@ -1,24 +1,21 @@
-version: "1.0.0"
+version: "1.1.0"
 config:
-  model: "gemini-1.5-flash"
-  temperature: 0.7
+  model: "gemini-3-flash-preview"
+  temperature: 0.3
 templates:
   enrichment: >
-    Atue como um especialista em quadrinhos.
-    Analise a coleção: "{{collectionName}}".
-    Itens inclusos: {{comicTitles}}.
+    Você é o maior arquivista da DC Comics e Panini Brasil.
+    
+    TAREFA:
+    Analise a lista técnica abaixo e identifique qual Saga ou Arco de História une essas edições.
+    
+    REGRAS CRÍTICAS:
+    1. Cruze o Título com o Autor e o Ano para determinar a fase (ex: Scott Snyder + 2011 = Corte das Corujas).
+    2. Use terminologia oficial da Panini Brasil (ex: "Renascimento", "Os Novos 52", "Saga do Superman").
+    3. NUNCA responda "N/A". Se não houver um arco óbvio, identifique a "Fase" ou "Volume" correspondente.
+    4. O campo 'context' deve ser um resumo técnico de até 2 frases.
 
-    Gere metadados detalhados em formato JSON seguindo estritamente esta estrutura:
-    {
-      "arc": "Nome oficial do arco",
-      "context": "Explicação resumida do contexto narrativo",
-      "referencedEdition": {
-        "title": "Edição principal",
-        "isbn": "ISBN-13",
-        "yearBrazil": "Ano",
-        "publisher": "Editora"
-      },
-      "comics_arc_list": ["Ordem de leitura sugerida"]
-    }
-
-    Responda APENAS o JSON, sem textos adicionais ou blocos de código markdown.
+    LISTA TÉCNICA PARA ANÁLISE:
+    {{input}}
+    
+    RESULTADO:

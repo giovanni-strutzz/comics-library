@@ -1,9 +1,7 @@
 import { EventsHandler, IEventHandler } from "@nestjs/cqrs";
 import { CollectionCreatedEvent } from "src/modules/collections/domain/events/collection-created.event";
-import { GeminiService } from "../../services/gemini.service";
+import { GeminiService, ComicInput } from "../../services/gemini.service";
 import { Model } from 'mongoose';
-import { Inject } from "@nestjs/common";
-import type { ICollectionRepository } from "src/modules/collections/domain/repositories/collection.repository.interface";
 import { InjectModel } from "@nestjs/mongoose";
 
 @EventsHandler(CollectionCreatedEvent)
@@ -11,31 +9,54 @@ export class EnrichCollectionListener implements IEventHandler<CollectionCreated
     constructor(
         private readonly geminiService: GeminiService,
         @InjectModel('Collection') private readonly collectionModel: Model<any>,
+        @InjectModel('Comic') private readonly comicModel: Model<any>,
     ) {}
 
     async handle(event: CollectionCreatedEvent) {
         const { collectionId, collectionName, comicIds } = event;
 
-        console.log(`🤖 [AI-Agent] Starting enriching for: ${collectionName}`);
+        console.log(`🤖 [AI-Agent] Iniciando enriquecimento para: "${collectionName}"`);
 
         try {
-            const generatedCollection = await this.geminiService.generateCollectionMeta(
-                collectionName,
-                []
+
+            const comicsFromDb = await this.comicModel.find({
+                _id: { $in: comicIds }
+            }).lean();
+
+            const comicsInput: ComicInput[] = comicsFromDb.map(hq => ({
+                title: hq.title,
+                author: hq.author || hq.writer || 'Desconhecido',
+                year: hq.releaseYear || hq.year || 'N/A'
+            }));
+
+            if (comicsInput.length === 0) {
+                comicsInput.push({ title: collectionName });
+            }
+
+            const generatedMeta = await this.geminiService.generateCollectionMeta(
+                comicsInput
             );
 
             await this.collectionModel.findByIdAndUpdate(
                 collectionId,
-                { $set: { meta: generatedCollection } },
+                { 
+                    $set: { 
+                        meta: generatedMeta,
+                        updatedAt: new Date() 
+                    } 
+                },
                 { new: true }
             );
 
-            console.log(`✅ [AI-Agent] Sucesso: Coleção "${collectionName}" enriquecida.`);
+            console.log(`✅ [AI-Agent] Sucesso: Coleção "${collectionName}" enriquecida com o arco "${generatedMeta.arc}".`);
             
         } catch (error) {
-            console.error(`❌ [AI-Agent] Erro ao enriquecer coleção ${collectionId}:`, error.message);
-
+            console.error(`❌ [AI-Agent] Erro ao enriquecer coleção ${collectionId}:`);
+            console.error(`> Motivo: ${error.message}`);
+            
+            if (error.message.includes('500') || error.message.includes('limit')) {
+                console.warn('> Dica: Você pode ter atingido o limite de requisições do Free Tier.');
+            }
         }
     }
-
 }

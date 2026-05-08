@@ -22,6 +22,7 @@
   "dependencies": {
     "@apollo/server": "^5.5.1",
     "@as-integrations/express5": "^1.1.2",
+    "@google/genai": "^1.52.0",
     "@google/generative-ai": "^0.24.1",
     "@nestjs/apollo": "^13.4.0",
     "@nestjs/common": "^11.0.1",
@@ -36,6 +37,7 @@
     "dataloader": "^2.2.3",
     "graphql": "^16.14.0",
     "graphql-type-json": "^0.3.2",
+    "groq-sdk": "^1.1.2",
     "ioredis": "^5.10.1",
     "mongoose": "^9.5.0",
     "redis": "^5.12.1",
