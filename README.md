@@ -1,98 +1,291 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+<div align="center">
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+# 📚 Comics Catalog API
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+### A smart, AI-powered GraphQL API for managing comic book collections — enriched automatically by Google Gemini.
 
-## Description
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
+[![NestJS](https://img.shields.io/badge/NestJS-10.x-E0234E?style=flat-square&logo=nestjs)](https://nestjs.com/)
+[![GraphQL](https://img.shields.io/badge/GraphQL-Code--First-E10098?style=flat-square&logo=graphql)](https://graphql.org/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?style=flat-square&logo=mongodb)](https://www.mongodb.com/)
+[![Redis](https://img.shields.io/badge/Redis-Caching-DC382D?style=flat-square&logo=redis)](https://redis.io/)
+[![Gemini](https://img.shields.io/badge/Google-Gemini_AI-4285F4?style=flat-square&logo=google)](https://deepmind.google/technologies/gemini/)
+[![CQRS](https://img.shields.io/badge/Architecture-CQRS-blueviolet?style=flat-square)]()
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+</div>
 
-## Project setup
+---
 
-```bash
-$ npm install
+## 🧭 Overview
+
+**Comics Catalog** is a backend API designed for comic book enthusiasts who want to organize their reading universe. Users can register individual comics, then group them into thematic collections — say, *"Spider-Man Complete Arcs"* or *"X-Men Classics"*.
+
+The standout feature: every time a new collection is created, **Google Gemini AI** automatically kicks in to enrich it with contextual metadata — suggesting related story arcs, companion volumes, characters, and connected storylines — turning a simple list into a curated reading experience.
+
+---
+
+## 🚀 The Problem It Solves
+
+Managing a large comic library is chaotic. Readers often don't know which volumes belong to an arc, what reading order to follow, or which series are connected. This API solves that by:
+
+- Giving collectors a structured way to catalog and group their comics.
+- Automatically providing AI-generated context for each collection — no manual research needed.
+- Exposing everything through a clean, flexible GraphQL API that clients can query exactly as they need.
+
+---
+
+## 🏗️ Architecture
+
+This project follows **CQRS (Command Query Responsibility Segregation)**, implemented via `@nestjs/cqrs`. The write side (commands) and read side (queries) are fully decoupled, making the system easier to scale, test, and reason about.
+
+```
+src/
+├── modules/
+│   ├── collections/         # Collection bounded context
+│   │   ├── application/
+│   │   │   ├── commands/    # Write operations (create, update)
+│   │   │   └── queries/     # Read operations (list, find)
+│   │   ├── domain/
+│   │   │   ├── events/      # Domain events (e.g. CollectionCreated)
+│   │   │   └── repositories/# Repository interfaces
+│   │   └── presentation/
+│   │       └── graphql/     # Resolvers, DTOs, GQL types
+│   │
+│   ├── comics/              # Comics bounded context (same structure)
+│   │
+│   └── ai/
+│       ├── services/        # Gemini AI integration
+│       ├── infrastructure/
+│       │   └── prompts/     # YAML-based prompt templates
+│       └── application/
+│           └── listeners/   # Domain event listeners (enrich on create)
+│
+└── shared/
+    ├── database/            # MongoDB schemas & concrete repositories
+    └── cache/               # Redis module & provider
 ```
 
-## Compile and run the project
+### Data Flow
 
-```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+```
+GraphQL Mutation
+      │
+      ▼
+  Resolver → CommandBus → CommandHandler → Repository (MongoDB)
+                                │
+                                ▼
+                         Domain Event published
+                                │
+                                ▼
+                    AI Listener picks up event
+                                │
+                                ▼
+                    Gemini enriches collection metadata
 ```
 
-## Run tests
+---
 
-```bash
-# unit tests
-$ npm run test
+## 🛠️ Tech Stack & Decisions
 
-# e2e tests
-$ npm run test:e2e
+| Technology | Role | Why |
+|---|---|---|
+| **TypeScript** | Language | Type safety across the entire codebase; reduces runtime errors and improves DX in large projects |
+| **NestJS** | Framework | Opinionated, modular architecture with native DI, CQRS, and decorators — perfect for domain-driven backend services |
+| **GraphQL (Code-First)** | API layer | Lets clients request exactly what they need; code-first approach keeps schema in sync with TypeScript types at all times |
+| **MongoDB + Mongoose** | Database | Flexible document model suits the schema of comics and collections, which vary widely in metadata |
+| **Redis** | Caching | Speeds up repeated reads on collections and comics; reduces DB load in high-traffic scenarios |
+| **Google Gemini** | AI enrichment | Provides rich contextual metadata (arcs, volumes, related series) for each collection automatically |
+| **CQRS Pattern** | Architecture | Separates reads from writes, enabling independent scaling, cleaner testing, and a clear domain boundary |
+| **Event-Driven (Domain Events)** | Decoupling | The AI enrichment is triggered via a `CollectionCreated` domain event — the core domain has zero knowledge of the AI module |
+| **DataLoader** | Performance | Batches and deduplicates comic loading in GraphQL resolvers, preventing N+1 query problems |
+| **YAML Prompt Templates** | AI prompts | Externalizes Gemini prompt definitions from code, enabling iteration on prompts without touching business logic |
 
-# test coverage
-$ npm run test:cov
+---
+
+## ✨ Key Features
+
+- **Comic Management** — Create and query individual comics with full metadata.
+- **Thematic Collections** — Group comics under a user-defined theme or reading arc.
+- **AI-Powered Enrichment** — Upon collection creation, Gemini automatically suggests related arcs, companion volumes, and reading context.
+- **GraphQL API** — Flexible, self-documenting API with strong typing.
+- **Event-Driven Architecture** — Core domain is completely decoupled from AI integration via domain events.
+- **Caching Layer** — Redis integration for performant repeated queries.
+- **DataLoader** — N+1 query prevention for nested GraphQL resolvers.
+- **Test Coverage** — Unit tests for listeners, services, and handlers (coverage reports included).
+
+---
+
+## 📡 GraphQL API — Quick Reference
+
+### Create a Comic
+
+```graphql
+mutation {
+  createComic(input: {
+    title: "The Amazing Spider-Man #1"
+    author: "Stan Lee"
+    year: 1963
+  }) {
+    id
+    title
+    author
+  }
+}
 ```
 
-## Deployment
+### Create a Collection (triggers AI enrichment)
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+```graphql
+mutation {
+  createCollection(input: {
+    name: "Spider-Man Origin Arcs"
+    theme: "Origin stories and early villains"
+    comicIds: ["<comic_id_1>", "<comic_id_2>"]
+  }) {
+    id
+    name
+    meta {
+      relatedArcs
+      suggestedVolumes
+      aiSummary
+    }
+  }
+}
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### Query Collections
 
-## Resources
+```graphql
+query {
+  collections {
+    id
+    name
+    theme
+    meta {
+      relatedArcs
+      suggestedVolumes
+    }
+    comics {
+      title
+      author
+    }
+  }
+}
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+---
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+## ⚙️ Getting Started
 
-## Support
+### Prerequisites
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+- Node.js 20+
+- MongoDB instance
+- Redis instance
+- Google Gemini API key
 
-## Stay in touch
+### Installation
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+```bash
+# Clone the repository
+git clone https://github.com/your-username/comics-catalog.git
+cd comics-catalog
 
-## License
+# Install dependencies
+npm install
+```
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+### Environment Variables
+
+Create a `.env` file at the project root:
+
+```env
+# Application
+PORT=3000
+
+# MongoDB
+MONGODB_URI=mongodb://localhost:27017/comics-catalog
+
+# Redis
+REDIS_HOST=localhost
+REDIS_PORT=6379
+
+# Google Gemini
+GEMINI_API_KEY=your_gemini_api_key_here
+```
+
+### Running the App
+
+```bash
+# Development
+npm run start:dev
+
+# Production build
+npm run build
+npm run start:prod
+```
+
+### Testing
+
+```bash
+# Unit tests
+npm run test
+
+# Unit tests with coverage
+npm run test:cov
+
+# End-to-end tests
+npm run test:e2e
+```
+
+The GraphQL Playground will be available at: `http://localhost:3000/graphql`
+
+---
+
+## 🧪 Test Coverage
+
+The project includes unit tests for all core application logic:
+
+- `EnrichCollectionListener` — verifies the AI integration is triggered on domain events
+- `GeminiService` — validates prompt construction and response handling
+- Command/Query Handlers — ensures correct orchestration of domain and infrastructure layers
+
+Coverage reports are generated in `coverage/lcov-report/index.html`.
+
+---
+
+## 📁 Project Structure Summary
+
+```
+src/
+├── modules/
+│   ├── ai/              # Gemini integration + event listeners
+│   ├── collections/     # Collections CQRS module
+│   └── comics/          # Comics CQRS module
+└── shared/
+    ├── cache/           # Redis
+    └── database/        # MongoDB repositories & schemas
+```
+
+---
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feat/my-feature`)
+3. Commit your changes following [Conventional Commits](https://www.conventionalcommits.org/)
+4. Open a Pull Request
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License.
+
+---
+
+<div align="center">
+
+Built with ☕ and a love for comics.
+
+</div>
